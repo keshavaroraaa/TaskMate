@@ -19,7 +19,7 @@ function connectDB() {
     cached.promise = mongoose
       .connect(config.mongoUri, {
         maxPoolSize: 10,
-        serverSelectionTimeoutMS: 5000, // fail fast instead of hanging for 30s
+        serverSelectionTimeoutMS: 3000, // fail fast instead of hanging for 30s
         socketTimeoutMS: 20000,
         // Ensure indexes exist on connect (a cheap no-op once they do). The unique email index is a correctness
         // guarantee, not just an optimisation. On very large collections you would build indexes via a migration instead.
