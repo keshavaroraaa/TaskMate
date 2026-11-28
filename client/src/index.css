@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+/* ------------------------------------------------------------------
+   Design tokens. Components use semantic names (bg-surface, text-ink-2,
+   shadow-s2) so light/dark is a token swap, never a per-component rule.
+   Surfaces step up in elevation: canvas (bg) -> window (surface) -> floating (shadow-s3).
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #f2f2ef;
+  --surface: #ffffff;
+  --surface-2: #fbfbf9;
+  --sunken: #eeeeea;
+  --ink: #151716;
+  --ink-2: #3f4441;
+  --muted: #5c625e;
+  --line: #e6e5df;
+  --line-strong: #d2d0c8;
+  --accent: #2d6a5b;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3eeea;
+  --danger: #b23a2c;
+  --danger-soft: #f6e4e0;
+  --warn: #8f6210;
+  --warn-soft: #f6ecd6;
+  --info: #3f6485;
+  --info-soft: #e4ecf3;
+  /* Physically-motivated shadows: a hairline ring (edge), a tight contact shadow, and one or two
+     large, soft, low-opacity ambient shadows. Bigger elevation = bigger, softer, lower. */
+  --shadow-1: 0 0 0 1px rgb(21 23 22 / 0.05), 0 1px 2px rgb(21 23 22 / 0.06);
+  --shadow-2: 0 0 0 1px rgb(21 23 22 / 0.05), 0 1px 3px rgb(21 23 22 / 0.05), 0 10px 28px -8px rgb(21 23 22 / 0.12);
+  --shadow-3: 0 0 0 1px rgb(21 23 22 / 0.06), 0 4px 10px rgb(21 23 22 / 0.05), 0 24px 44px -14px rgb(21 23 22 / 0.26);
+  --shadow-pop: 0 0 0 1px rgb(21 23 22 / 0.06), 0 2px 6px rgb(21 23 22 / 0.06), 0 16px 40px -10px rgb(21 23 22 / 0.2);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0e100f;
+  --surface: #171a19;
+  --surface-2: #1b1e1d;
+  --sunken: #212524;
+  --ink: #eeefec;
+  --ink-2: #b9beba;
+  --muted: #9aa09c;
+  --line: #272b29;
+  --line-strong: #383d3a;
+  --accent: #6db8a3;
+  --accent-ink: #0f1c18;
+  --accent-soft: #1f322d;
+  --danger: #e68476;
+  --danger-soft: #3a211d;
+  --warn: #dba945;
+  --warn-soft: #35290f;
+  --info: #8fb1d0;
+  --info-soft: #1e2a36;
+  /* In dark mode surfaces also catch a faint top-edge light, which is what makes raised panels read as raised. */
+  --shadow-1: 0 0 0 1px rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-2: 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 32px -8px rgb(0 0 0 / 0.55);
+  --shadow-3: 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 6px 14px rgb(0 0 0 / 0.35), 0 28px 50px -14px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 44px -10px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --shadow-s1: var(--shadow-1);
+  --shadow-s2: var(--shadow-2);
+  --shadow-s3: var(--shadow-3);
+  --shadow-pop: var(--shadow-pop);
+  --ease-out-expo: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+html { background: var(--bg); scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--bg);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.num { font-variant-numeric: tabular-nums; }
+.display { letter-spacing: -0.035em; line-height: 1.02; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--accent-soft); }
+
+/* Switching theme cross-fades colours for a moment instead of snapping. Added/removed by ThemeContext. */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease, stroke 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+/* Completion check: the ring fills, the tick draws, the control gives a small springy pop. */
+.check-tick { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset 240ms var(--ease-out-expo) 70ms; }
+.check-on .check-tick { stroke-dashoffset: 0; }
+.check-on { animation: check-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes check-pop { 0% { transform: scale(0.82); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.title-strike { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1px; transition: background-size 280ms var(--ease-out-expo), color 200ms; }
+.title-strike[data-done="true"] { background-size: 100% 1px; }
+
+/* Loading placeholders: a slow sheen, not a spinner. */
+.skeleton {
+  background: linear-gradient(90deg, var(--sunken) 0%, color-mix(in srgb, var(--sunken) 45%, var(--surface)) 50%, var(--sunken) 100%);
+  background-size: 220% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 6px;
+}
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+.anim-pop { animation: pop-in 160ms var(--ease-out-expo); }
+.anim-fade { animation: fade-in 140ms ease-out; }
+.anim-slide { animation: slide-in 220ms var(--ease-out-expo); }
+/* `translate` (not `transform`) so the float composes with the 3D transforms set by Motion. */
+.float-slow { animation: float 8s ease-in-out infinite; }
+.float-slower { animation: float 11s ease-in-out -3s infinite; }
+/* While the page is actively scrolling, idle float animations pause (set by the landing page), so scrolling never competes with them. */
+html[data-scrolling] .float-slow, html[data-scrolling] .float-slower { animation-play-state: paused; }
+
+/* 3D stage helpers (landing page). perspective lives on the parent; children opt in to preserve-3d. */
+.stage-3d { perspective: 1900px; perspective-origin: 50% 35%; }
+.preserve-3d { transform-style: preserve-3d; }
+/* Promote animated 3D groups to their own compositor layer so scrolling re-composites instead of re-painting. */
+.layer { will-change: transform; backface-visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
