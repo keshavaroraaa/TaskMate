@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 const config = require("./env");
 
@@ -21,9 +20,10 @@ function connectDB() {
     cached.promise = mongoose
       .connect(config.mongoUri, {
         maxPoolSize: 10,
-        serverSelectionTimeoutMS: 30000,
-        connectTimeoutMS: 20000,
-        socketTimeoutMS: 45000,
+        serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 8000,
+        socketTimeoutMS: 20000,
+        tls: true,
         autoIndex: true,
       })
       .then((connection) => {
@@ -57,4 +57,7 @@ async function disconnectDB() {
   await mongoose.disconnect();
 }
 
-module.exports = { connectDB, disconnectDB };
+module.exports = {
+  connectDB,
+  disconnectDB,
+};
