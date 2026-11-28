@@ -1,35 +1,54 @@
+
 const mongoose = require("mongoose");
 const config = require("./env");
 
-/**
- * Connection reuse.
- * The mongoose connection (and its pool) is cached on `global`, so:
- *  - in a long-running process we connect once;
- *  - in a serverless runtime a warm instance reuses the existing pool
- *    instead of opening a new TCP+TLS+auth handshake on every request.
- */
 let cached = global.__taskmateMongoose;
-if (!cached) cached = global.__taskmateMongoose = { promise: null };
+
+if (!cached) {
+  cached = global.__taskmateMongoose = {
+    promise: null,
+  };
+}
 
 mongoose.set("strictQuery", true);
 
 function connectDB() {
-  if (mongoose.connection.readyState === 1) return Promise.resolve(mongoose);
+  if (mongoose.connection.readyState === 1) {
+    return Promise.resolve(mongoose);
+  }
+
   if (!cached.promise) {
     cached.promise = mongoose
       .connect(config.mongoUri, {
         maxPoolSize: 10,
-        serverSelectionTimeoutMS: 3000, // fail fast instead of hanging for 30s
-        socketTimeoutMS: 20000,
-        // Ensure indexes exist on connect (a cheap no-op once they do). The unique email index is a correctness
-        // guarantee, not just an optimisation. On very large collections you would build indexes via a migration instead.
+        serverSelectionTimeoutMS: 30000,
+        connectTimeoutMS: 20000,
+        socketTimeoutMS: 45000,
         autoIndex: true,
       })
+      .then((connection) => {
+        console.log("[MongoDB] Connected successfully");
+        return connection;
+      })
       .catch((err) => {
-        cached.promise = null; // allow a retry on the next request
+        console.error("[MongoDB] Error:", err.name);
+        console.error("[MongoDB] Message:", err.message);
+
+        for (const [host, server] of err.reason?.servers ?? []) {
+          console.error("[MongoDB] Server:", host);
+          console.error("[MongoDB] Cause:", server.error?.message);
+          console.error("[MongoDB] Code:", server.error?.code);
+          console.error(
+            "[MongoDB] Nested cause:",
+            server.error?.cause?.message
+          );
+        }
+
+        cached.promise = null;
         throw err;
       });
   }
+
   return cached.promise;
 }
 
